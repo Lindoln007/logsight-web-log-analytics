@@ -11,7 +11,18 @@
       "PowerShell(python -m markitdown \"D:\\\\Projects\\\\Final Year Project\\\\Log Sight- Web Based Log Analytics System presentation.pptx\")",
       "WebSearch",
       "Bash(python scripts/office/unpack.py docs.docx unpacked/)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "PowerShell(python -c \"import docx; print\\('ok'\\)\" 2>&1)",
+      "PowerShell(pip install python-docx -q 2>&1)",
+      "PowerShell(tail -3)",
+      "PowerShell(pip install python-docx 2>&1)",
+      "Bash(pip install *)",
+      "Bash(python3 -m pip install python-docx)",
+      "Bash(python -m pip install python-docx)",
+      "Bash(python3 -)",
+      "Bash(python3 -c ' *)",
+      "PowerShell($py = \\(Get-Command python3 -ErrorAction SilentlyContinue\\)?.Source; if \\(-not $py\\) { $py = \\(Get-Command python -ErrorAction SilentlyContinue\\)?.Source }; Write-Output \"Python: $py\")",
+      "PowerShell(& \"C:\\\\Users\\\\Asante\\\\AppData\\\\Local\\\\Python\\\\pythoncore-3.14-64\\\\python.exe\" \"C:\\\\Users\\\\Asante\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\D--Projects-Final-Year-Project-Log-Sight--Web-Based-Log-Analytics-System\\\\342c3e8f-1439-4d46-8eee-2d52d5555032\\\\scratchpad\\\\build_doc.py\" 2>&1)"
     ]
   }
 }

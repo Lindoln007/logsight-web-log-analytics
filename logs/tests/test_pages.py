@@ -17,6 +17,17 @@ class SignedOutPagesTests(TestCase):
             self.assertContains(response, "/css/logsight.css")
             self.assertNotContains(response, "tailwind")
 
+    def test_registration_sends_the_new_user_to_sign_in(self):
+        response = self.client.post(reverse("accounts:register"), {
+            "username": "newperson",
+            "email": "newperson@example.com",
+            "password1": "a-long-test-pass-42",
+            "password2": "a-long-test-pass-42",
+        }, follow=True)
+        self.assertRedirects(response, reverse("accounts:login"))
+        self.assertContains(response, "Account created for newperson")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     def test_login_shows_an_error_for_bad_credentials(self):
         response = self.client.post(reverse("accounts:login"), {"username": "nobody", "password": "wrong"})
         self.assertEqual(response.status_code, 200)

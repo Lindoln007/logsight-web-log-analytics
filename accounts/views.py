@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
@@ -45,21 +45,18 @@ def register_view(request):
 
             if invite:
                 redeem_invite(token_str, user)
-                messages.success(
-                    request,
-                    f"Welcome to LogSight! You've been added as {invite.role.capitalize()}.",
-                )
             else:
                 profile = get_or_create_profile(user)
                 profile.role = profile.ROLE_ADMIN
                 profile.save(update_fields=["role"])
-                messages.success(
-                    request,
-                    "Welcome to LogSight! Your account has been created and you are now an admin.",
-                )
 
-            login(request, user)
-            return redirect("app-shell")
+            # Do not sign the new user in here: send them to the sign-in page
+            # so they enter the credentials they just chose.
+            messages.success(
+                request,
+                f"Account created for {user.username}. Sign in with your new credentials to continue.",
+            )
+            return redirect("accounts:login")
     else:
         form = RegistrationForm(initial={"email": invite.email if invite else ""})
 
