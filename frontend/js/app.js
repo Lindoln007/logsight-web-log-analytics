@@ -10,8 +10,6 @@
 
   var API = window.LogSightAPI;
   var Charts = window.LogSightCharts;
-  var ROLE = window.LOGSIGHT_USER_ROLE || "viewer";
-  var CAN_EDIT = ROLE === "admin" || ROLE === "analyst";
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var ROUTES = ["overview", "datasets", "explore", "forecast", "anomalies", "security", "compare", "reports"];
@@ -662,7 +660,7 @@
         actions += isActive ? '<span class="tag tag-accent">Working dataset</span>'
                             : '<button type="button" class="btn btn-sm" data-open="' + esc(d.id) + '">Open</button>';
       }
-      if (CAN_EDIT) actions += '<button type="button" class="icon-btn" data-delete="' + esc(d.id) + '" aria-label="Delete ' + esc(d.name) + '" title="Delete">' + icon("trash") + "</button>";
+      actions += '<button type="button" class="icon-btn" data-delete="' + esc(d.id) + '" aria-label="Delete ' + esc(d.name) + '" title="Delete">' + icon("trash") + "</button>";
       return '<tr class="row-enter' + (isActive ? " is-current" : "") + '" style="--i:' + i + '" data-row="' + esc(d.id) + '">' +
         '<td><span class="ds-row-name">' + esc(d.name) + "</span>" +
           (d.status === "failed" && d.processingError ? '<br /><span class="field-error" style="margin-top:4px">' + esc(d.processingError) + "</span>" : "") + "</td>" +
@@ -675,8 +673,6 @@
   }
 
   function initDatasets() {
-    $$("[data-requires-edit]").forEach(function (el) { el.hidden = !CAN_EDIT; });
-
     $("#ds-table-body").addEventListener("click", async function (e) {
       var open = e.target.closest("[data-open]"), del = e.target.closest("[data-delete]");
       var yes = e.target.closest("[data-confirm-delete]"), no = e.target.closest("[data-cancel-delete]");
@@ -707,7 +703,6 @@
       }
     });
 
-    if (!CAN_EDIT) return;
     var zone = $("#dropzone"), input = $("#file-input"), limit = 500 * 1024 * 1024;
     API.getUploadConfig().then(function (cfg) {
       if (!cfg) return;

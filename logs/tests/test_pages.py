@@ -10,7 +10,7 @@ from .helpers import make_user
 
 class SignedOutPagesTests(TestCase):
     def test_auth_pages_render_with_the_design_system(self):
-        for name in ("accounts:login", "accounts:register", "accounts:redeem", "accounts:password_reset",
+        for name in ("accounts:login", "accounts:register", "accounts:password_reset",
                      "accounts:password_reset_done", "accounts:password_reset_complete"):
             response = self.client.get(reverse(name))
             self.assertEqual(response.status_code, 200, name)
@@ -60,6 +60,10 @@ class SignedOutPagesTests(TestCase):
         self.assertRedirects(response, reverse("accounts:password_reset_complete"))
         self.assertTrue(self.client.login(username="resetme", password="a-much-better-pass-9"))
 
+    def test_auth_pages_have_no_invite_code_option(self):
+        for name in ("accounts:login", "accounts:register"):
+            self.assertNotContains(self.client.get(reverse(name)), "invite", msg_prefix=name)
+
     def test_unknown_address_gets_the_not_found_page(self):
         response = self.client.get("/definitely/not/here/")
         self.assertEqual(response.status_code, 404)
@@ -67,7 +71,7 @@ class SignedOutPagesTests(TestCase):
 
 class SignedInPagesTests(TestCase):
     def setUp(self):
-        self.user = make_user()          # first user becomes admin
+        self.user = make_user()
         self.client.force_login(self.user)
 
     def test_shell_contains_every_view_and_no_dataset_picker_per_page(self):
@@ -78,13 +82,20 @@ class SignedInPagesTests(TestCase):
         self.assertContains(response, 'id="ds-button"')            # one working-dataset switcher
         self.assertNotContains(response, "tailwind")
 
+    def test_new_user_opens_the_workspace_and_can_upload(self):
+        response = self.client.get(reverse("app-shell"))
+        self.assertContains(response, 'id="dropzone"')
+        self.assertNotContains(response, "account-role")
+        self.assertNotContains(response, "LOGSIGHT_USER_ROLE")
+
+    def test_removed_module_addresses_are_gone(self):
+        for url in ("/coming-soon/", "/accounts/redeem/", "/logs/invites/", "/logs/admin/users/",
+                    "/logs/alerts/all-history/", "/logs/datasets/1/alerts/", "/logs/datasets/1/simulate/"):
+            self.assertEqual(self.client.get(url).status_code, 404, url)
+
     def test_profile_page_updates_details(self):
         url = reverse("accounts:profile")
         self.assertContains(self.client.get(url), "Your details")
         response = self.client.post(url, {"username": "analyst", "email": "a@example.com", "first_name": "Ada", "last_name": "L"}, follow=True)
         self.assertContains(response, "Your profile has been updated.")
         self.assertContains(response, "Ada L")
-
-    def test_planned_module_page(self):
-        response = self.client.get(reverse("coming-soon"), {"module": "alerts"})
-        self.assertContains(response, "Alerts is not available yet")

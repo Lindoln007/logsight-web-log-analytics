@@ -25,10 +25,6 @@ class LogsConfig(AppConfig):
     name = 'logs'
 
     def ready(self):
-        # Register the post_save signal that auto-creates a UserProfile
-        # for every new Django User.
-        import logs.signals  # noqa: F401
-
         # Start loading scikit-learn and the security classifier as soon as the
         # server starts, so the first Forecast / Anomalies / Security request
         # does not wait for them.

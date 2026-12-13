@@ -202,8 +202,7 @@ else:
     # No credentials — emails print to the runserver terminal instead.
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-DEFAULT_FROM_EMAIL   = os.getenv('DEFAULT_FROM_EMAIL', f'LogSight Alerts <{_gmail_address if _gmail_password else "noreply@logsight.local"}>')
-LOGSIGHT_ALERT_EMAIL = os.getenv('LOGSIGHT_ALERT_EMAIL', 'mbayaasante@gmail.com')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', f'LogSight <{_gmail_address if _gmail_password else "noreply@logsight.local"}>')
 
 # ---------------------------------------------------------------------------
 # Upload limits

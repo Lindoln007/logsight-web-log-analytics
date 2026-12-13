@@ -3,31 +3,13 @@
 
 {% block content %}
   <div>
-    <p class="kicker">{% if invite %}Invitation accepted{% else %}Get started{% endif %}</p>
+    <p class="kicker">Get started</p>
     <h1 class="auth-title">Create your account</h1>
-    <p class="auth-text">
-      {% if invite %}Finish registering to join the workspace you were invited to.
-      {% else %}You will be the administrator of your own workspace and can upload logs straight away.{% endif %}
-    </p>
+    <p class="auth-text">Create an account and you can upload logs straight away.</p>
   </div>
-
-  {% if invite_invalid %}
-    <div class="notice notice-warn" role="alert">
-      <svg class="icon"><use href="#i-alert" /></svg>
-      <span><b>That invite code is expired or not valid.</b> You can still create your own account below, or ask an administrator for a new invite.</span>
-    </div>
-  {% endif %}
-
-  {% if invite %}
-    <div class="invite-card">
-      <b>Invited by {{ invite.invited_by.username }}</b>
-      <span>You will join as {{ invite.role|capfirst }}{% if invite.email %} using {{ invite.email }}{% endif %}.</span>
-    </div>
-  {% endif %}
 
   <form method="post" class="auth-form" data-busy novalidate>
     {% csrf_token %}
-    <input type="hidden" name="invite_token" value="{{ token_str }}" />
 
     {% if form.non_field_errors %}
       <div class="notice notice-bad" role="alert">
@@ -60,6 +42,5 @@
 
   <div class="auth-links">
     <span>Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></span>
-    {% if not invite %}<span>Have an invite code? <a href="{% url 'accounts:redeem' %}">Use it to join a team</a></span>{% endif %}
   </div>
 {% endblock %}

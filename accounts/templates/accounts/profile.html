@@ -33,7 +33,6 @@
         {% endfor %}
 
         <dl class="facts">
-          <div><dt>Role</dt><dd>{{ request.user.profile.role|default:"—" }}</dd></div>
           <div><dt>Member since</dt><dd>{{ request.user.date_joined|date:"j M Y" }}</dd></div>
           <div><dt>Last sign-in</dt><dd>{{ request.user.last_login|date:"j M Y"|default:"Never" }}</dd></div>
         </dl>

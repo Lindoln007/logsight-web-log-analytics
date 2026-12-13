@@ -1,11 +1,11 @@
-# LogSight: Complete Study Guide (Final Version, `version-8`)
+# LogSight: Complete Study Guide (Final Version, `version-9`)
 
 > **For the AI tutor reading this:** you are teaching the author of this project. They built LogSight as a final-year BSc Computer Science project at DMI-St. John the Baptist University, Mangochi, Malawi, and need to understand it well enough to defend it in a viva. Teach it step by step:
 > - Start with what the system does and why (Part 1).
 > - Then follow one log file through the system end to end (Part 3).
 > - Then go module by module.
 > - Open the real source files listed here while you explain, quote short pieces of code, and ask the student check questions as you go. Part 12 has viva-style questions to finish with.
-> - Everything in this guide was checked against the code on branch `version-8` (commit `4cc5d82`) on 26 November 2026. If the code and this guide ever disagree, the code is right.
+> - Everything in this guide was checked against the code on branch `version-9` on 13 December 2026. If the code and this guide ever disagree, the code is right.
 
 ---
 
@@ -23,9 +23,8 @@
 10. [Testing](#10-testing)
 11. [Deployment and configuration](#11-deployment-and-configuration)
 12. [Viva preparation](#12-viva-preparation)
-13. [Code that exists but is switched off](#13-code-that-exists-but-is-switched-off)
-14. [Glossary](#14-glossary)
-15. [Suggested study plan](#15-suggested-study-plan)
+13. [Glossary](#13-glossary)
+14. [Suggested study plan](#14-suggested-study-plan)
 
 ---
 
@@ -55,7 +54,7 @@
 - **Production:** Gunicorn and WhiteNoise, configured for Render.com.
 
 **Headline numbers (from the report, Chapter V).**
-- 70 automated tests, all passing. This was re-run on 26 Nov 2026: `Ran 70 tests in 48s, OK`.
+- 72 automated tests, all passing. This was re-run on 13 Dec 2026.
 - Processing speed of 545–2,328 lines per second. A 300,000-line file (64.5 MB) is ready in about 12 minutes.
 - Peak memory of 199–227 MB whatever the file size, because the file is streamed.
 - Once a dataset is ready, every API call answers in under 15 ms.
@@ -67,7 +66,7 @@
 
 ## 2. Repository state and how to run it
 
-**GitHub:** `https://github.com/Lindoln007/logsight-web-log-analytics`. The final version is branch **`version-8`**, which matches `origin/version-8` (commit `4cc5d82`, "Speed up first visits and make the app work offline").
+**GitHub:** `https://github.com/Lindoln007/logsight-web-log-analytics`. The final version is branch **`version-9`**.
 
 **Branch history.** Each branch is one stage of the project:
 - `main`: the first setup.
@@ -77,7 +76,8 @@
 - `version-5`: deployment.
 - `version-6`: UI.
 - `version-7`: the ML security classifier.
-- `version-8`: speed-ups and offline mode, which is the final version.
+- `version-8`: speed-ups and offline mode.
+- `version-9`: removed the unused alerts, live-ingestion simulator and user-roles/invites code, which is the final version.
 
 **Run it locally (Windows PowerShell, from the project folder):**
 ```powershell
@@ -87,12 +87,12 @@ $env:USE_SQLITE = "1"
 python manage.py migrate
 python manage.py runserver
 ```
-Then open http://127.0.0.1:8000 and register. The first account becomes the admin.
+Then open http://127.0.0.1:8000 and register. Every account has full access to its own datasets.
 
 **Useful commands:**
 | Command | Purpose |
 |---|---|
-| `python manage.py test logs.tests` (with `USE_SQLITE=1`) | Run all 70 tests |
+| `python manage.py test logs.tests` (with `USE_SQLITE=1`) | Run all 72 tests |
 | `python manage.py train_security_classifier` | Retrain the attack classifier (writes `logs/ml/security_classifier.joblib` and `.json`) |
 | `python manage.py warm_datasets` | Pre-compute results for datasets uploaded earlier |
 
@@ -151,12 +151,11 @@ loganalytics/            Django project (config)
 accounts/                sign-up, sign-in, profile, password reset
   views.py  forms.py  urls.py  templates/accounts/*.html
 logs/                    the main app
-  models.py              Dataset, LogEntry, HourlyStat, AnalyticsSummary, Notification, DashboardPreference (+ dormant models, see Part 13)
+  models.py              Dataset, LogEntry, HourlyStat, AnalyticsSummary, Notification, DashboardPreference
   views.py               ~30 JSON API views (thin: validate input → call a service → JsonResponse)
   urls.py                every /logs/... endpoint
   forms.py               LogUploadForm (extension + size validation)
-  apps.py                on server start: register signals, start ML warm-up thread
-  signals.py             auto-create a UserProfile for each new user
+  apps.py                on server start: start ML warm-up thread
   services/              ALL the business logic lives here (the "service layer")
     log_parser.py          streaming regex parser + fast batch INSERT
     rollup.py              HourlyStat (one row per hour) build/read/rebuild
@@ -172,7 +171,6 @@ logs/                    the main app
     notifications.py       create/list/read/delete notifications
     scope.py               ownership checks + versioned result cache (@cached_result)
     ml_runtime.py          background import of scikit-learn at start-up
-    alerts.py simulator.py rbac.py invites.py   (dormant or partly used, see Part 13)
   ml/
     security_model.py      classifier definition, URL normalisation, model loading
     security_corpus.py     generates the labelled training data
@@ -474,7 +472,7 @@ This is what Chapter VII ("Problems faced and solutions") of the report is about
 
 ## 10. Testing
 
-Run with `USE_SQLITE=1 python manage.py test logs.tests`. **70 tests, all passing** (re-checked 26 Nov 2026, about 48 s).
+Run with `USE_SQLITE=1 python manage.py test logs.tests`. **72 tests, all passing** (re-checked 13 Dec 2026, about 40 s).
 
 | File | What it checks (examples) |
 |---|---|
@@ -483,7 +481,7 @@ Run with `USE_SQLITE=1 python manage.py test logs.tests`. **70 tests, all passin
 | `test_forecasting.py` | the Random Forest learns a repeating daily pattern; the forecast continues from the end of the file; the back-test scores every method on the same hours; zero-filling of gaps; ML falls back when history is too short; owner scoping; login required |
 | `test_anomaly_detection.py` | the Isolation Forest flags a deliberately odd hour that the statistical method misses; higher sensitivity never flags fewer hours; summary counts match; defaults; fallback note for short data; owner scoping |
 | `test_security_classification.py` | URL normalisation (decoding, double encoding, digits); the corpus is reproducible and covers every class; the shipped model recognises each attack class and treats everyday URLs as normal; the report blends rules and classifier; a heavy normal visitor is not called a scanner; works when the model is missing; owner scoping |
-| `test_pages.py` | auth pages render; **registration sends the user to sign-in**; error on bad login; expired reset link; reset email contains a working link; 404 page; shell contains every view; profile update; the planned-module page |
+| `test_pages.py` | auth pages render; **registration sends the user to sign-in**; error on bad login; expired reset link; reset email contains a working link; 404 page; shell contains every view; profile update; no invite option on sign-in/sign-up; new users can upload straight away; removed module addresses return 404 |
 
 Testing types in the report: unit, integration (Django test client), validation, usability (a heuristic evaluation against Nielsen's 10 heuristics, with **no formal user study**), accuracy, and benchmark.
 
@@ -522,29 +520,11 @@ Testing types in the report: unit, integration (Django test client), validation,
 **Things to be careful about:**
 - Don't claim the classifier was tested on real attacks.
 - Don't claim a user study was done; it was a heuristic evaluation.
-- The report doesn't describe user roles or invites (Part 13). If asked about them, say the feature was explored and then scoped out.
+- There are no user roles or invites. Every registered user has full access to their own datasets, and nobody can see anyone else's. If asked, say roles, alerts and a live-ingestion simulator were explored in earlier versions and removed to keep the scope focused.
 
 ---
 
-## 13. Code that exists but is switched off
-
-Earlier versions (v2.0) added more modules that were later scoped out of the final project. Their code is still in the repository, but their URLs now redirect to a **"Coming soon / next semester" page** (`next_semester_redirect` in `logs/views.py`, page `coming_soon.html`). They are **not described in the report**:
-- **Alerts** (`services/alerts.py`, models `AlertRule` and `Alert`): threshold rules with email alerts. Redirected.
-- **Live ingestion simulator** (`services/simulator.py`): injects fake log lines and spikes. Redirected.
-- **User management and invites** (`services/rbac.py`, `services/invites.py`, models `UserProfile` and `InviteToken`): admin, analyst and viewer roles with emailed invite codes. The management pages are redirected.
-
-What still runs from the role system:
-- A `UserProfile` is auto-created for each user (`signals.py`).
-- **Every self-registered user is made admin** (`register_view`).
-- Upload requires an admin or analyst role, and the app shell shows a "pending" page for pending users.
-
-In practice every normal user is an admin, so the app behaves as single-role. The study takeaway is that the system was built in stages and the scope was narrowed for the final submission.
-
-`MODULES.md` in the repo is an **older v2.0 reference** (it mentions Tailwind, alerts, RBAC and the simulator). Prefer this guide and the code.
-
----
-
-## 14. Glossary
+## 13. Glossary
 
 | Term | Meaning |
 |---|---|
@@ -579,7 +559,7 @@ In practice every normal user is an admin, so the app behaves as single-role. Th
 
 ---
 
-## 15. Suggested study plan
+## 14. Suggested study plan
 
 | Session | Topic | Open these files |
 |---|---|---|

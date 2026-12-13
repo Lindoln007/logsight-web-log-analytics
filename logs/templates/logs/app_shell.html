@@ -5,7 +5,6 @@
     <meta name="description" content="LogSight — web-based log analytics" />
     <title>LogSight</title>
     <script>
-      window.LOGSIGHT_USER_ROLE = "{{ user_role }}";
       window.LOGSIGHT_MESSAGES = [{% for message in messages %}{ text: "{{ message|escapejs }}", level: "{{ message.level_tag|escapejs }}" }{% if not forloop.last %},{% endif %}{% endfor %}];
     </script>
   </head>
@@ -63,7 +62,7 @@
             <span class="avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</span>
             <span>
               <a class="account-name truncate" href="{% url 'accounts:profile' %}">{{ request.user.get_full_name|default:request.user.username }}</a>
-              <span class="account-role">{{ user_role }}</span>
+              <span class="account-sub truncate">{{ request.user.email|default:"View profile" }}</span>
             </span>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}
@@ -230,7 +229,7 @@
               </div>
             </header>
 
-            <div data-requires-edit>
+            <div>
               <div class="dropzone" id="dropzone">
                 <span class="dropzone-mark" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-upload" /></svg></span>
                 <div>
